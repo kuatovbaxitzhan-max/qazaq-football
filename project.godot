@@ -1,0 +1,30 @@
+; Engine configuration file.
+; QAZAQ FOOTBALL MOBILE - Godot 4.3
+config_version=5
+
+[application]
+config/name="QAZAQ FOOTBALL"
+config/icon="res://icon.svg"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+config/description="QAZAQ FOOTBALL — мобильная 2D-футбольная игра."
+config/version="1.0"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/handheld/orientation=0
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.025, 0.04, 0.06, 1)
+
+[input]
+
+[gui]
+theme/default_font_multichannel_signed_distance_field=true
