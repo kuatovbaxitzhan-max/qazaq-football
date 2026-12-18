@@ -1,0 +1,58 @@
+name: Build QAZAQ FOOTBALL APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Export Android APK (Godot 4.3)
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Download project files
+        uses: actions/checkout@v4
+
+      - name: Prepare Godot Android export tools
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot "$HOME/.config/godot"
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/4.3.stable"
+          fi
+          if [ -f "$HOME/.config/godot/editor_settings-4.3.tres" ]; then
+            echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> "$HOME/.config/godot/editor_settings-4.3.tres"
+          fi
+          godot --version
+          java -version
+          test -d "$ANDROID_HOME"
+          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+
+      - name: Import Godot project
+        shell: bash
+        run: godot --headless --path . --editor --quit
+
+      - name: Build APK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" "build/QAZAQ_FOOTBALL.apk"
+          test -s build/QAZAQ_FOOTBALL.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QAZAQ-FOOTBALL-APK
+          path: build/QAZAQ_FOOTBALL.apk
+          if-no-files-found: error
+          retention-days: 14
